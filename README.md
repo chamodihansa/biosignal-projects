@@ -1,2 +1,2 @@
 # biosignal-projects
-My boimedical signal processing projects
+My biomedical signal processing projects
