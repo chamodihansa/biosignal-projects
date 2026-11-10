@@ -1,0 +1,6 @@
+mne
+pyprep
+scikit-learn
+pandas
+matplotlib
+numpy
