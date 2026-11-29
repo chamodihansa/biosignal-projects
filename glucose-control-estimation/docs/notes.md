@@ -1,0 +1,41 @@
+# Open-loop experiments: Bergman minimal model
+
+Base settings: meal = 3.0, insulin dose = 2.0, p3 = 5e-5.
+
+## Base case
+- No insulin: peak = 156.5 mg/dL at 79 min, lowest = 90.0 mg/dL at 0 min
+- With insulin bolus (dose 2.0): peak = 151.4 mg/dL at 72 min, lowest = 86.3 mg/dL at 185 min
+
+## Experiment 1: bigger insulin dose (meal = 3.0, p3 = 5e-5)
+Curve read: with insulin, lowest glucose.
+
+| Insulin dose | Lowest glucose (mg/dL) | Below 70? |
+| 2.0          | 86.3                   | No        |
+| 4.0          | 78.1                   | No        |
+| 6.0          | 69.6                   | Just barely (about 0.4 below 70) |
+| 8.0          | 62.4                   | Yes, clearly |
+
+Finding: a larger dose gives a deeper dip. A dose of 6.0 reaches the hypoglycemia limit of 70 mg/dL, and 8.0 goes clearly below it.
+
+## Experiment 2: bigger meal (insulin = 2.0, p3 = 5e-5)
+
+| Meal size | Curve        | Peak glucose (mg/dL) |
+| 3.0       | no insulin   | 156.5                |
+| 5.0       | no insulin   | 200.8                |
+| 5.0       | with insulin | 193.6                |
+
+Finding: a bigger meal raises the peak by about 44 mg/dL. The insulin lowers the peak by only about 7 mg/dL, because its effect arrives late.
+
+## Experiment 3: less sensitive body (meal = 3.0, insulin = 2.0)
+Curve read: with insulin, lowest glucose.
+
+| p3   | Lowest glucose (mg/dL) | Time of lowest (min) |
+| 5e-5 | 86.3                   | 185                  |
+| 2e-5 | 89.5                   | 245                  |
+
+Finding: a smaller p3 (less insulin sensitivity) gives a shallower dip, and it comes later.
+
+## Key question
+Why does glucose keep dropping long after the insulin injection has stopped?
+
+Glucose keeps dropping after the insulin dose stops because the insulin's effect on the cells (X) lasts longer than the insulin level in the blood (I). The blood clears the insulin quickly, but the cells' response fades slowly, so glucose continues to be taken up until X is close to zero.
