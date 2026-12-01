@@ -16,7 +16,7 @@ def meal(t):
 
 def insulin_input(t):
     """Insulin bolus: a 10-minute pulse starting at t = 60."""
-    return 6.0 if 60 <= t <= 70 else 0.0
+    return 2.0 if 60 <= t <= 70 else 0.0
 
 
 def model(t, x, use_insulin):
@@ -28,6 +28,9 @@ def model(t, x, use_insulin):
     return [dG, dX, dI]
 
 
+results_dir = Path(__file__).resolve().parent.parent / "results"
+results_dir.mkdir(exist_ok=True)
+
 # ---- Run the simulation ----
 t_eval = np.arange(0, 400, 1)      # 0 to 400 minutes, every 1 minute
 x0 = [Gb, 0.0, Ib]                 # starting state
@@ -37,33 +40,45 @@ for use_insulin, label in [(False, "no insulin"), (True, "with insulin bolus")]:
     sol = solve_ivp(model, (0, 400), x0, args=(use_insulin,),
                     t_eval=t_eval, max_step=1)
     plt.plot(sol.t, sol.y[0], label=label)
-
     G = sol.y[0]
     print(f"{label}: peak = {G.max():.1f} mg/dL at {sol.t[G.argmax()]:.0f} min, "
           f"lowest = {G.min():.1f} mg/dL at {sol.t[G.argmin()]:.0f} min")
+# after the loop, `sol` holds the "with insulin bolus" run
 
 plt.axhspan(70, 180, alpha=0.1, label="target range")
 plt.xlabel("time (min)")
 plt.ylabel("glucose (mg/dL)")
 plt.title("Open-loop glucose response")
 plt.legend()
-ax = plt.gca()
 
-# y axis (glucose): numbered line every 10, thin line every 1
+ax = plt.gca()
 ax.yaxis.set_major_locator(MultipleLocator(10))
 ax.yaxis.set_minor_locator(MultipleLocator(1))
-
-# x axis (time): numbered line every 60 min (1 hour), thin line every 10 min
 ax.xaxis.set_major_locator(MultipleLocator(60))
 ax.xaxis.set_minor_locator(MultipleLocator(10))
-
 ax.grid(which="major", linewidth=0.8, alpha=0.6)
 ax.grid(which="minor", linewidth=0.3, alpha=0.4)
-
 plt.ylim(60, 170)
-plt.xlim(0, 400)                             # zoom into the useful range
+plt.xlim(0, 400)
 
-out = Path(__file__).resolve().parent.parent / "results" / "open_loop.png"
-plt.savefig(out, dpi=150)
-print("Saved plot to", out)
+plt.savefig(results_dir / "open_loop.png", dpi=150)
+print("Saved", results_dir / "open_loop.png")
+
+# ---- Plot the hidden states I and X (with-insulin run) ----
+plt.figure(figsize=(8, 4))
+plt.plot(sol.t, sol.y[2] - Ib, label="insulin above basal, I - Ib")
+plt.plot(sol.t, sol.y[1] * 1000, label="insulin action X (x1000)")
+plt.axvspan(60, 70, alpha=0.15, label="insulin pulse")
+plt.xlabel("time (min)")
+plt.ylabel("value")
+plt.title("Insulin I vs insulin action X")
+plt.legend()
+plt.grid(True)
+plt.savefig(results_dir / "states.png", dpi=150)
+print("Saved", results_dir / "states.png")
+
 plt.show()
+
+def insulin_input(t):
+    """Insulin bolus: a 10-minute pulse starting at t = 60."""
+    return 2.0 if 60 <= t <= 70 else 0.0

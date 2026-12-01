@@ -35,7 +35,18 @@ Curve read: with insulin, lowest glucose.
 
 Finding: a smaller p3 (less insulin sensitivity) gives a shallower dip, and it comes later.
 
-## Key question
+## Key question 1
 Why does glucose keep dropping long after the insulin injection has stopped?
 
 Glucose keeps dropping after the insulin dose stops because the insulin's effect on the cells (X) lasts longer than the insulin level in the blood (I). The blood clears the insulin quickly, but the cells' response fades slowly, so glucose continues to be taken up until X is close to zero.
+
+## Key question 2
+Why could giving more insulin at minute 90 be a problem?
+
+At minute 90, glucose is still high because of the delay. A controller that
+gives more insulin does not know that insulin action X is still at its peak.
+The two doses add up, so glucose can fall too low and reach hypoglycemia.
+This is called insulin stacking.
+
+Test: with a second dose (2.0) at minute 90, the lowest glucose was 75.5 mg/dL
+(compared with 86.3 mg/dL with one dose).

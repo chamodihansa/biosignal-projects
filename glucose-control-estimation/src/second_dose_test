@@ -1,0 +1,32 @@
+import numpy as np
+from scipy.integrate import solve_ivp
+
+p1, p2, p3, n = 0.03, 0.02, 5e-5, 0.09
+Gb, Ib = 90.0, 7.0
+
+
+def meal(t):
+    return 3.0 * np.exp(-((t - 60) / 30) ** 2)
+
+
+def insulin_input(t, second_dose):
+    u = 2.0 if 60 <= t <= 70 else 0.0       # first dose
+    if second_dose and 90 <= t <= 100:      # optional second dose
+        u += 2.0
+    return u
+
+
+def model(t, x, second_dose):
+    G, X, I = x
+    dG = -p1 * (G - Gb) - X * G + meal(t)
+    dX = -p2 * X + p3 * (I - Ib)
+    dI = -n * (I - Ib) + insulin_input(t, second_dose)
+    return [dG, dX, dI]
+
+
+for second_dose in [False, True]:
+    sol = solve_ivp(model, (0, 400), [Gb, 0.0, Ib], args=(second_dose,),
+                    t_eval=np.arange(0, 400, 1), max_step=1)
+    G = sol.y[0]
+    name = "two doses (60 and 90 min)" if second_dose else "one dose (60 min)"
+    print(f"{name}: lowest = {G.min():.1f} mg/dL at {sol.t[G.argmin()]:.0f} min")
