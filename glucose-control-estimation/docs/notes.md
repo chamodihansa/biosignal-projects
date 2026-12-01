@@ -50,3 +50,20 @@ This is called insulin stacking.
 
 Test: with a second dose (2.0) at minute 90, the lowest glucose was 75.5 mg/dL
 (compared with 86.3 mg/dL with one dose).
+
+## Phase 2, Step 1: Proportional (P) controller
+Settings: meal size 5.0, target 90 mg/dL, controller rule: insulin = Kp x (glucose - target), never negative.
+
+| Kp    | Peak (mg/dL) | Lowest (mg/dL) | Time in range (70-180) |
+| 0     | 200.8        | 90.0           | 93.8 %                 |
+| 0.005 | 190.8        | 82.1           | 96.0 %                 |
+| 0.01  | 183.1        | 74.4           | 97.8 %                 |
+| 0.015 | 176.9        | 68.8           | 95.3 %                 |
+| 0.02  | 171.7        | 64.7           | 90.2 %                 |
+| 0.05  | 151.5        | 52.7           | 82.7 %                 |
+| 0.1   | 134.5        | 47.0           | 79.7 %                 |
+
+Finding: Kp = 0.01 gives the best time in range (97.8 %). A larger Kp lowers the
+peak but pushes the lowest glucose below 70 mg/dL, because insulin action X
+keeps working after the controller stops. A P-only controller cannot remove
+both the high peak and the low dip.
