@@ -33,7 +33,7 @@ x0 = [Gb, 0.0, Ib]
 
 plt.figure(figsize=(9, 5))
 print("Kp     peak(mg/dL)  lowest(mg/dL)  time in 70-180 range")
-for Kp in [0.0, 0.005, 0.01, 0.015]:
+for Kp in [0.0, 0.005, 0.01, 0.02, 0.05]:
     sol = solve_ivp(model, (0, 600), x0, args=(Kp,), t_eval=t_eval, max_step=1)
     G = sol.y[0]
     in_range = np.mean((G >= 70) & (G <= 180)) * 100

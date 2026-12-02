@@ -4,7 +4,7 @@ Closed-loop glucose control for Type 1 diabetes, using the Bergman minimal
 model, a PID controller, a Kalman filter estimator and a safety layer,
 tested on virtual patients.
 
-**Status:** work in progress (Phase 1 of 7 complete)
+**Status:** work in progress (Phase 2 of 7 complete)
 
 ## Problem
 Glucose control is hard in Type 1 diabetes, because the body no longer produces
@@ -29,6 +29,28 @@ glucose G, insulin action X, and plasma insulin I.
   insulin action X peaks near minute 87 and fades slowly, so glucose keeps
   falling and is lowest at minute 185
 
+  ## Phase 2: PID controller
+The controller sets the insulin rate from the glucose error (glucose - target),
+and insulin can never be negative. Tested with a large meal (size 5.0), where
+glucose reaches 200.8 mg/dL without control.
+
+![P controller](results/p_controller.png)
+![P + D controller](results/pd_controller.png)
+![PID controller](results/pid_controller.png)
+
+**Findings:**
+- **P only:** Kp = 0.01 gives the best time in range (97.8 %). A larger Kp lowers
+  the peak but pushes the lowest glucose below 70 mg/dL (64.7 at Kp = 0.02),
+  because insulin action X keeps working after the controller stops.
+
+- **P + D** (Kp = 0.01, Kd = 0.5): peak 158.5 mg/dL, lowest 79.1 mg/dL, 100 % in
+  range. D reduces insulin while glucose is falling, which limits insulin stacking.
+
+- **P + I + D** (target 80 mg/dL): P + D alone settles 5.6 mg/dL above the target
+  (steady-state error). Ki = 5e-5 removes it (final glucose 79.6), but a larger
+  Ki lowers the minimum (70.2 at Ki = 1e-4). The accumulated error is clamped at
+  zero (anti-windup).
+
 ## How to run
     pip install -r requirements.txt
     python src/open_loop.py
@@ -52,3 +74,8 @@ for clinical use.
 The model uses simplified insulin dynamics, which are faster than real
 subcutaneous insulin (peak action about 90 minutes, effect lasting several
 hours, per Bequette 2012).
+
+Gains were tuned by hand on a single meal. The derivative uses the exact glucose
+rate of change, so results are a best case; a noisy sensor is added in Phase 3.
+The "no controller" baseline gets no insulin, and in this simplified model glucose
+still returns to 90 mg/dL by itself, which real Type 1 diabetes does not do.
