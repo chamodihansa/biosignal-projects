@@ -67,3 +67,19 @@ Finding: Kp = 0.01 gives the best time in range (97.8 %). A larger Kp lowers the
 peak but pushes the lowest glucose below 70 mg/dL, because insulin action X
 keeps working after the controller stops. A P-only controller cannot remove
 both the high peak and the low dip.
+
+## Phase 2, Step 2: P + D controller
+Settings: meal size 5.0, target 90 mg/dL, Kp = 0.01, rate of change taken from the model (noise-free).
+
+| Kd          | Peak (mg/dL) | Lowest (mg/dL) | Time in range| Time below 70 |
+| 0 (P only)  | 183.1        | 74.4           | 97.8 %       | 0.0 %         |
+| 0.2         | 171.1        | 79.4           | 100.0 %      | 0.0 %         |
+| 0.5         | 158.5        | 79.1           | 100.0 %      | 0.0 %         |
+| 1.0         | 145.1        | 76.0           | 100.0 %      | 0.0 %         |
+
+Finding: adding D lowers the peak and keeps the lowest value above 70.
+D reduces the insulin when glucose is falling, which limits insulin stacking.
+Very large Kd lowers the lowest value again, so Kd about 0.2 to 0.5 is best here.
+
+Caution: the derivative here is exact. A real CGM signal is noisy and D amplifies
+noise, so this result is a best case. It will be tested again in Phase 3.
