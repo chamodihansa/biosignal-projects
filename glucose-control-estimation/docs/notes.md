@@ -83,3 +83,38 @@ Very large Kd lowers the lowest value again, so Kd about 0.2 to 0.5 is best here
 
 Caution: the derivative here is exact. A real CGM signal is noisy and D amplifies
 noise, so this result is a best case. It will be tested again in Phase 3.
+
+## Phase 2, Step 3: PID controller (adding the I part)
+Settings: meal size 5.0, target 80 mg/dL, Kp = 0.01, Kd = 0.5, simulated for 1200 min.
+
+| Ki        | Peak (mg/dL) | Lowest (mg/dL) | Time in range | Final glucose (mg/dL) |
+| 0 (P + D) | 155.4        | 77.7           | 100.0 %       | 85.6                  |
+| 1e-5      | 155.3        | 77.5           | 100.0 %       | 82.5                  |
+| 5e-5      | 154.6        | 75.7           | 100.0 %       | 79.6                  |
+| 1e-4      | 153.7        | 70.2           | 100.0 %       | 80.0                  |
+
+Finding: P + D alone settles 5.6 mg/dL above the target (steady-state error).
+The I part removes this error, but a larger Ki lowers the minimum glucose
+(70.2 at Ki = 1e-4), so Ki must stay small. The accumulated error is not allowed
+to go below zero (anti-windup).
+
+## Phase 3: Realistic CGM sensor
+Settings: meal size 5.0, target 90 mg/dL, Kp = 0.01, sensor lag 8 min,
+a reading every 5 min, Gaussian noise (assumed values, to be checked against
+Bequette 2010). Each row is the average of 30 runs with different noise.
+
+| Noise sd | Kd         | Peak  | Lowest | In range | Below 70 |
+| 0        | 0 (P only) | 188.8 | 71.1   | 96.7 %   | 0.0 %    |
+| 0        | 0.5 (P + D)| 168.4 | 73.8   | 100.0 %  | 0.0 %    |
+| 3        | 0          | 188.5 | 71.2   | 96.7 %   | 0.0 %    |
+| 3        | 0.5        | 166.1 | 72.8   | 100.0 %  | 0.0 %    |
+| 6        | 0          | 188.1 | 71.2   | 96.7 %   | 0.0 %    |
+| 6        | 0.5        | 161.8 | 67.5   | 78.6 %   | 21.4 %   |
+| 10       | 0          | 187.6 | 71.2   | 96.7 %   | 0.1 %    |
+| 10       | 0.5        | 154.9 | 58.1   | 22.5 %   | 77.5 %   |
+
+Finding: the P-only controller is almost unaffected by noise. The P + D
+controller loses safe behaviour between noise sd 3 and 6, because the derivative
+amplifies the noise, and the non-negative insulin limit delivers the upward noise
+spikes but cuts the downward ones, so on average too much insulin is given.
+A lower peak with noise is not an improvement: it comes from excess insulin.
