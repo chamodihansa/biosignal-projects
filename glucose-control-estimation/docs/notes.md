@@ -118,3 +118,38 @@ controller loses safe behaviour between noise sd 3 and 6, because the derivative
 amplifies the noise, and the non-negative insulin limit delivers the upward noise
 spikes but cuts the downward ones, so on average too much insulin is given.
 A lower peak with noise is not an improvement: it comes from excess insulin.
+
+## Phase 4: Kalman filter inside the controller
+Settings: meal size 5.0, target 90 mg/dL, P + D controller (Kp = 0.01, Kd = 0.5),
+sensor lag 8 min, a reading every 5 min (assumed values). Average of 30 runs.
+The controller uses either the raw reading and raw derivative, or the Kalman
+filter's glucose and rate estimates. Q is the filter's process noise setting.
+
+| Noise sd | Method         | Lowest | In range | Below 70 |
+| 0        | raw derivative | 73.8   | 100.0 %  | 0.0 %    |
+| 0        | Kalman Q=0.01  | 72.1   | 100.0 %  | 0.0 %    |
+| 0        | Kalman Q=0.1   | 73.8   | 100.0 %  | 0.0 %    |
+| 0        | Kalman Q=0.3   | 74.2   | 100.0 %  | 0.0 %    |
+| 3        | raw derivative | 72.8   | 100.0 %  | 0.0 %    |
+| 3        | Kalman Q=0.01  | 68.8   | 95.4 %   | 4.6 %    |
+| 3        | Kalman Q=0.1   | 72.1   | 100.0 %  | 0.0 %    |
+| 3        | Kalman Q=0.3   | 72.9   | 100.0 %  | 0.0 %    |
+| 6        | raw derivative | 67.5   | 78.6 %   | 21.4 %   |
+| 6        | Kalman Q=0.01  | 65.9   | 91.4 %   | 8.5 %    |
+| 6        | Kalman Q=0.1   | 70.3   | 98.6 %   | 1.4 %    |
+| 6        | Kalman Q=0.3   | 71.5   | 99.6 %   | 0.4 %    |
+| 10       | raw derivative | 58.1   | 22.5 %   | 77.5 %   |
+| 10       | Kalman Q=0.01  | 63.7   | 88.8 %   | 10.5 %   |
+| 10       | Kalman Q=0.1   | 68.6   | 95.3 %   | 4.7 %    |
+| 10       | Kalman Q=0.3   | 70.1   | 97.7 %   | 2.3 %    |
+
+Findings:
+- With noisy sensors (sd 6 and 10) the Kalman filter greatly reduces time below 70
+  (at sd 10: 77.5 % to 2.3 % with Q = 0.3).
+- With low noise (sd 3) a heavily smoothing filter (Q = 0.01) is worse than the raw
+  derivative, because its delay (about 15 min in the demo) lets insulin stack.
+- A larger Q (less smoothing, less delay) gave better control at every noise level
+  tested, although Q = 0.01 gave the lowest estimation error in the open-loop demo.
+  The filter that estimates best is not the filter that controls best.
+- Some hypoglycemia remains at high noise (2.3 % at sd 10), which motivates the
+  safety layer (Phase 5).
