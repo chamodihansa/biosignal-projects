@@ -51,16 +51,56 @@ glucose reaches 200.8 mg/dL without control.
   Ki lowers the minimum (70.2 at Ki = 1e-4). The accumulated error is clamped at
   zero (anti-windup).
 
+  ## Phase 3: Realistic CGM sensor
+The controller now sees a sensor reading instead of the true glucose: 8 min lag,
+a reading every 5 min, and Gaussian noise (assumed values, not yet checked
+against a real CGM).
+
+![Sensor noise](results/sensor_noise.png)
+
+**Finding:** the P-only controller is almost unaffected by noise, but the P + D
+controller loses safe behaviour between noise sd 3 and 6 mg/dL (time below 70
+mg/dL: 0 % at sd 3, 21.4 % at sd 6, 77.5 % at sd 10). The derivative amplifies noise,
+and because insulin cannot be negative, the upward noise spikes are delivered and
+the downward ones are cut off.
+
+## Phase 4: Kalman filter
+A two-state Kalman filter (glucose and its rate) gives the controller a smoothed
+glucose and a smoothed rate.
+
+![Kalman demo](results/kalman_demo.png)
+![Closed loop with Kalman filter](results/closed_loop_kalman.png)
+
+**Findings:**
+- On its own, the filter cut the rate error from 1.43 to 0.61 mg/dL/min (noise sd 6).
+- Inside the controller at noise sd 10, time below 70 mg/dL fell from 77.5 % to
+  2.3 % (Q = 0.3).
+- The filter setting that estimated best (Q = 0.01) controlled worst, because its
+  delay (about 15 min) lets insulin stack. A larger Q (less smoothing) gave better
+  control at every noise level tested.
+
+## Phase 5: Safety layer
+Two rules were tested after the controller. Rule 1 (stop insulin if estimated
+glucose < 80) had almost no effect. Rule 2 (stop insulin if the estimated insulin
+action, calculated from the controller's own delivered doses, exceeds a cap) removed
+all time below 70 mg/dL at noise sd 3, 6 and 10, with a cap of 0.005.
+
+![Safety layer](results/safety_layer.png)
+
+**Finding:** the cap raised the lowest glucose by 8 to 10 mg/dL and raised the peak
+by about 9 mg/dL (noise sd 10: lowest 70.1 to 78.2, peak 168.4 to 176.7). A cap of
+0.004 was too low (up to 1.0 % of time above 180 mg/dL).
+
 ## How to run
     pip install -r requirements.txt
     python src/open_loop.py
 
 ## Roadmap
 - [x] Phase 1: patient model (open loop)
-- [ ] Phase 2: PID controller
-- [ ] Phase 3: CGM sensor model
-- [ ] Phase 4: Kalman filter
-- [ ] Phase 5: safety layer
+- [x] Phase 2: PID controller
+- [x] Phase 3: CGM sensor model
+- [x] Phase 4: Kalman filter
+- [x] Phase 5: safety layer
 - [ ] Phase 6: virtual patient population test
 - [ ] Phase 7: metrics and report
 
@@ -79,3 +119,7 @@ Gains were tuned by hand on a single meal. The derivative uses the exact glucose
 rate of change, so results are a best case; a noisy sensor is added in Phase 3.
 The "no controller" baseline gets no insulin, and in this simplified model glucose
 still returns to 90 mg/dL by itself, which real Type 1 diabetes does not do.
+
+The sensor lag (8 min), sampling time (5 min) and noise levels are assumed values.
+The safety layer assumes the controller knows the patient's insulin parameters
+exactly. Only one meal and one patient parameter set have been tested so far.

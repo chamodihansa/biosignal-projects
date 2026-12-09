@@ -153,3 +153,41 @@ Findings:
   The filter that estimates best is not the filter that controls best.
 - Some hypoglycemia remains at high noise (2.3 % at sd 10), which motivates the
   safety layer (Phase 5).
+
+  ## Phase 5: Safety layer
+Settings: meal size 5.0, target 90 mg/dL, P + D controller (Kp = 0.01, Kd = 0.5)
+with Kalman filter (Q = 0.3), sensor lag 8 min, a reading every 5 min (assumed
+values). Average of 30 runs. Rule 1: no insulin if estimated glucose < 80.
+Rule 2: no insulin if the estimated insulin action X (calculated by the controller
+from its own delivered doses, using the model equations) is above a cap.
+
+| Noise sd | Safety layer | Peak  |Lowest| In range | Below 70 | Above 180 |
+| 3        | none         | 167.6 | 72.9 | 100.0    | 0.0      | 0.0       |
+| 3        | suspend < 80 | 167.6 | 72.9 | 100.0    | 0.0      | 0.0       |
+| 3        | cap 0.006    | 173.6 | 82.1 | 100.0    | 0.0      | 0.0       |
+| 3        | cap 0.005    | 176.8 | 82.2 | 100.0    | 0.0      | 0.0       |
+| 3        | cap 0.004    | 179.8 | 82.2 | 99.3     | 0.0      | 0.7       |
+| 6        | none         | 168.0 | 71.5 | 99.6     | 0.4      | 0.0       |
+| 6        | suspend < 80 | 168.0 | 71.5 | 99.6     | 0.4      | 0.0       |
+| 6        | cap 0.006    | 174.2 | 79.8 | 100.0    | 0.0      | 0.0       |
+| 6        | cap 0.005    | 176.3 | 79.9 | 100.0    | 0.0      | 0.0       |
+| 6        | cap 0.004    | 180.3 | 80.2 | 99.1     | 0.0      | 0.9       |
+| 10       | none         | 168.4 | 70.1 | 97.7     | 2.3      | 0.0       |
+| 10       | suspend < 80 | 168.4 | 70.1 | 97.8     | 2.2      | 0.0       |
+| 10       | cap 0.006    | 174.2 | 77.8 | 100.0    | 0.0      | 0.0       |
+| 10       | cap 0.005    | 176.7 | 78.2 | 99.9     | 0.0      | 0.1       |
+| 10       | cap 0.004    | 180.5 | 79.0 | 99.0     | 0.0      | 1.0       |
+
+Findings:
+- Rule 1 (suspend when glucose is low) had almost no effect, because the controller
+  already gives zero insulin when glucose is below the target. The danger is insulin
+  that was given earlier and is still acting.
+- Rule 2 (cap on estimated insulin action) removed all time below 70 and raised the
+  lowest glucose by 8 to 10 mg/dL at every noise level.
+- The cost is a higher peak (about +9 mg/dL at cap 0.005). A cap of 0.004 is too
+  low: the peak reaches 180 and 0.7 to 1.0 % of the time is above 180.
+- The cap cannot remove insulin that was already delivered, so the estimated action
+  can overshoot the cap for a few minutes before it falls.
+- Caps 0.006 and 0.005 both work; 0.005 is kept for a larger margin above 70.
+- Limitation: the controller assumes it knows the patient's insulin parameters
+  exactly. This is tested in Phase 6.
