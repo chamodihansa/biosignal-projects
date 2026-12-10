@@ -4,6 +4,8 @@ Closed-loop glucose control for Type 1 diabetes, using the Bergman minimal
 model, a PID controller, a Kalman filter estimator and a safety layer,
 tested on virtual patients.
 
+![Block diagram](results/block_diagram.png)
+
 **Status:** work in progress (Phase 2 of 7 complete)
 
 ## Problem
