@@ -91,6 +91,26 @@ all time below 70 mg/dL at noise sd 3, 6 and 10, with a cap of 0.005.
 by about 9 mg/dL (noise sd 10: lowest 70.1 to 78.2, peak 168.4 to 176.7). A cap of
 0.004 was too low (up to 1.0 % of time above 180 mg/dL).
 
+## Phase 6: Population test
+50 virtual patients with different insulin sensitivity (x0.5 to x2), other insulin
+parameters (x0.7 to x1.4) and meal size (3 to 7). The controller always assumes the
+nominal patient.
+
+![Population test](results/population_test.png)
+
+| Noise sd | Controller     | Patients below 70 mg/dL (of 50) | Worst lowest | Patients above 180 mg/dL |
+| 6        | raw derivative | 29                              | 50.6         | 8                        |
+| 6        | Kalman filter  | 23                              | 50.3         | 10                       |
+| 6        | Kalman + cap   | 0                               | 70.8         | 15                       |
+| 10       | raw derivative | 41                              | 40.2         | 6                        |
+| 10       | Kalman filter  | 24                              | 46.7         | 12                       |
+| 10       | Kalman + cap   | 4                               | 67.2         | 16                       |
+
+**Findings:** state estimation and the insulin action cap reduced the number of
+patients with hypoglycemia, at the cost of higher peaks. A single-patient result
+(Phase 4) was too optimistic: 23 of 50 patients went below 70 mg/dL with the Kalman
+filter alone at noise sd 6.
+
 ## How to run
     pip install -r requirements.txt
     python src/open_loop.py
@@ -101,7 +121,7 @@ by about 9 mg/dL (noise sd 10: lowest 70.1 to 78.2, peak 168.4 to 176.7). A cap 
 - [x] Phase 3: CGM sensor model
 - [x] Phase 4: Kalman filter
 - [x] Phase 5: safety layer
-- [ ] Phase 6: virtual patient population test
+- [x] Phase 6: virtual patient population test
 - [ ] Phase 7: metrics and report
 
 ## References

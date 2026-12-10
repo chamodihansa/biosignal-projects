@@ -191,3 +191,31 @@ Findings:
 - Caps 0.006 and 0.005 both work; 0.005 is kept for a larger margin above 70.
 - Limitation: the controller assumes it knows the patient's insulin parameters
   exactly. This is tested in Phase 6.
+
+  ## Phase 6: Population test (50 virtual patients)
+Each patient has its own insulin sensitivity (x0.5 to x2), other insulin parameters
+(x0.7 to x1.4) and meal size (3 to 7). The controller always assumes the nominal
+patient, including the cap's insulin action estimate. Sensor lag 8 min, a reading
+every 5 min (assumed values). Same 50 patients and same noise for every controller.
+
+| Noise sd | Controller     | Patients <70 | Worst lowest | Mean in range | Mean below 70 | Mean peak | Patients >180 |
+| 6        | raw derivative | 29           | 50.6         | 60.5          | 39.0          | 159.4     | 8             |
+| 6        | Kalman filter  | 23           | 50.3         | 92.6          | 6.7           | 165.7     | 10            |
+| 6        | Kalman + cap   | 0            | 70.8         | 98.4          | 0.0           | 173.7     | 15            |
+| 10       | raw derivative | 41           | 40.2         | 40.6          | 59.1          | 152.4     | 6             |
+| 10       | Kalman filter  | 24           | 46.7         | 90.0          | 9.3           | 166.3     | 12            |
+| 10       | Kalman + cap   | 4            | 67.2         | 97.7          | 0.7           | 174.0     | 16            |
+
+Findings:
+- Across 50 patients, the Kalman filter reduced the number of patients going below
+  70 mg/dL (noise sd 10: 41 to 24), and the cap reduced it further (24 to 4).
+  At noise sd 6 no patient went below 70 with the cap.
+- The single-patient result in Phase 4 was too optimistic: at noise sd 6 the
+  Kalman controller had 0.4 % of time below 70 on the nominal patient, but 23 of 50
+  patients went below 70.
+- The cap still worked although the controller's insulin action estimate used
+  nominal parameters that were wrong for most patients.
+- The cost is a higher peak: the number of patients above 180 mg/dL rose from 6
+  (raw) to 12 (Kalman) to 16 (Kalman + cap) at noise sd 10.
+- Limitations: patient variations, noise, sensor lag and the single meal are
+  assumed; controller gains were tuned on the nominal patient only.
