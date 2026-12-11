@@ -114,8 +114,12 @@ and run all cells. The dataset downloads automatically through MNE.
 - Cross-subject evaluation
 
 ## 📚 References
-- Schalk et al., BCI2000, IEEE Trans. Biomed. Eng., 2004
-- Goldberger et al., PhysioNet, Circulation, 2000
-- Gramfort et al., MNE-Python, Front. Neurosci., 2013
-- Appelhoff et al., PyPREP, JOSS, 2022
+1. Schalk G, McFarland DJ, Hinterberger T, Birbaumer N, Wolpaw JR. BCI2000: a general-purpose brain-computer interface (BCI) system. IEEE Trans Biomed Eng 2004;51(6):1034-1043.
+2. Goldberger AL, et al. PhysioBank, PhysioToolkit, and PhysioNet: components of a new research resource for complex physiologic signals. Circulation 2000;101(23):e215-e220.
+3. Gramfort A, et al. MEG and EEG data analysis with MNE-Python. Front Neurosci 2013;7:267.
+4. Appelhoff S, et al. PyPREP: a Python implementation of the preprocessing pipeline (PREP) for EEG data. 2022.
+5. Bigdely-Shamlo N, Mullen T, Kothe C, Su KM, Robbins KA. The PREP pipeline: standardized preprocessing for large-scale EEG analysis. Front Neuroinform 2015;9:16.
+6. Ramoser H, Müller-Gerking J, Pfurtscheller G. Optimal spatial filtering of single trial EEG during imagined hand movement. IEEE Trans Rehabil Eng 2000;8(4):441-446.
+7. Blankertz B, Tomioka R, Lemm S, Kawanabe M, Müller KR. Optimizing spatial filters for robust EEG single-trial analysis. IEEE Signal Process Mag 2008;25(1):41-56.
+8. Pedregosa F, et al. Scikit-learn: machine learning in Python. J Mach Learn Res 2011;12:2825-2830.
 
